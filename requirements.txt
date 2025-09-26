@@ -73,7 +73,7 @@ networkx==3.3
 nodeenv==1.9.1
 numpy==2.1.0
 omegaconf==2.3.0
-opencv-python==4.10.0.84
+opencv-python-headless
 packaging==24.1
 pandas==2.2.3
 parso==0.8.4
@@ -101,7 +101,7 @@ pyzmq==26.2.0
 regex==2024.7.24
 requests==2.32.3
 safetensors==0.4.4
-scikit-fmm==2024.9.16
+scikit-fmm
 scikit-image==0.24.0
 scipy==1.14.1
 sentencepiece==0.2.0

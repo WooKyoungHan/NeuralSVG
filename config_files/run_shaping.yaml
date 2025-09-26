@@ -1,7 +1,7 @@
 data:
   image_path: null
   num_segments: 4
-  num_strokes: 16  
+  num_strokes: 64  
   is_closed: true
   radius: 0.15
   text_prompt: "minimalist vector art of a colorful rocket ship, icon, isolated on white background, digital art, trending on artstation."  # Not used if using CLIP loss

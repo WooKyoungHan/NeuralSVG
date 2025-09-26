@@ -1,0 +1,54 @@
+# # docker/Dockerfile.user
+# ARG BASE_IMAGE_WITH_TAG=docker.io/mwkl/diffvg:latest
+# FROM ${BASE_IMAGE_WITH_TAG}
+
+# # 기본 도구
+# RUN apt-get update && apt-get install -y --no-install-recommends \
+#     python3 python3-pip python3-venv git build-essential cmake ninja-build \
+#     && rm -rf /var/lib/apt/lists/*
+
+# # 가상환경
+# RUN python3 -m venv /opt/venv
+# ENV PATH="/opt/venv/bin:${PATH}"
+# RUN pip install -U pip setuptools wheel
+
+# # (선택) 파이썬 의존성
+# # 루트에 requirements.txt 두면 자동 설치됨
+# # COPY /home/cjss7894/NeuralSVG/requirements.txt /tmp/requirements.txt
+# # RUN if [ -f /tmp/requirements.txt ]; then pip install -r /tmp/requirements.txt; fi
+
+# WORKDIR /workspace
+
+ARG BASE_IMAGE_WITH_TAG=docker.io/mwkl/diffvg:latest
+
+FROM ${BASE_IMAGE_WITH_TAG} AS base
+
+# Alternative user
+ARG USER_ID=0
+ARG USER_NAME=root
+ARG GROUP_ID=0
+ARG GROUP_NAME=root
+
+RUN (getent group ${GROUP_ID} || groupadd --gid ${GROUP_ID} ${GROUP_NAME}) && \
+    (getent passwd ${USER_ID} || useradd --gid ${GROUP_ID} --uid ${USER_ID} --create-home --no-log-init --shell /bin/bash ${USER_NAME}) && \
+    if [ -d /app ]; then chown ${USER_ID}:${GROUP_ID} /app; fi && \
+    apt-get update && \
+    apt-get install -y sudo && \
+    adduser ${USER_NAME} sudo && \
+    echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+USER ${USER_NAME}
+
+ENV PATH="/home/${USER_NAME}/.local/bin:$PATH"
+
+# --- 여기부터 requirements 설치 ---
+# prjt 루트의 requirements.txt를 복사해 설치
+ARG REQUIREMENTS_PATH=requirements.txt
+COPY ${REQUIREMENTS_PATH} /tmp/requirements.txt
+RUN if [ -s /tmp/requirements.txt ]; then pip install -r /tmp/requirements.txt; fi
+# --- 여기까지 ---
+
+WORKDIR /workspace
+
